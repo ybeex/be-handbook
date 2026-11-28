@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Play, RotateCcw, Copy, Check, ChevronDown, Code, Eye,
   Terminal, BookOpen, Plus, X, FileCode,
-  Cpu, Database, Globe, Layers, Maximize2, Minimize2, PanelRightClose,
+  Cpu, Database, Globe, Layers,
 } from 'lucide-react';
 import {
   NODEJS_TEMPLATES, SQL_TEMPLATES, API_TEMPLATES, ARCHITECTURE_TEMPLATES,
@@ -1504,7 +1504,6 @@ export default function BackendPlayground() {
   const [console_, setConsole] = useState<ConsoleMsg[]>([]);
   const [autoRun, setAutoRun] = useState(true);
   const [layout, setLayout] = useState<'split' | 'code' | 'preview'>('split');
-  const [showConsole, setShowConsole] = useState(true);
   const [copied, setCopied] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [showNewFile, setShowNewFile] = useState(false);
@@ -1660,18 +1659,6 @@ export default function BackendPlayground() {
           ))}
         </div>
 
-        <button onClick={() => setLayout(layout === 'code' ? 'split' : 'code')} title="Collapse or restore preview / tables pane" style={{ background: layout === 'code' ? 'rgba(201,168,76,0.1)' : 'transparent', border: '1px solid #1E1E35', borderRadius: '7px', padding: '5px 9px', fontSize: '11px', color: layout === 'code' ? '#C9A84C' : '#555570', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontFamily: 'Inter, sans-serif' }}>
-          <Eye size={11} /> Preview
-        </button>
-
-        {/* Console toggle */}
-        <button onClick={() => setShowConsole(s => !s)} title={showConsole ? 'Collapse terminal' : 'Expand terminal'} aria-expanded={showConsole} style={{ background: showConsole ? 'rgba(201,168,76,0.1)' : 'transparent', border: `1px solid ${showConsole ? 'rgba(201,168,76,0.3)' : '#1E1E35'}`, borderRadius: '7px', padding: '5px 10px', fontSize: '11px', color: showConsole ? '#C9A84C' : '#8888AA', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontFamily: 'Inter, sans-serif' }}>
-          <Terminal size={11} />
-          Terminal
-          {console_.length > 0 && <span style={{ background: console_.some(m => m.type === 'error') ? '#F87171' : '#C9A84C', color: '#0A0A0F', borderRadius: '99px', padding: '0 4px', fontSize: '9px', fontWeight: 700, minWidth: '14px', textAlign: 'center' }}>{console_.length}</span>}
-          {showConsole ? <ChevronDown size={11} /> : <ChevronDown size={11} style={{ transform: 'rotate(180deg)' }} />}
-        </button>
-
         <button onClick={resetTemplate} title="Reset to template" style={{ background: 'transparent', border: '1px solid #1E1E35', borderRadius: '7px', padding: '5px 9px', cursor: 'pointer', color: '#555570' }}>
           <RotateCcw size={12} />
         </button>
@@ -1690,9 +1677,7 @@ export default function BackendPlayground() {
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 12px', background: '#0A0A0F', borderBottom: '1px solid #1E1E35', flexShrink: 0 }}>
               <span style={{ fontSize: '11px', color: '#555570', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Editor workspace</span>
-              <button onClick={() => setLayout(layout === 'code' ? 'split' : 'code')} title={layout === 'code' ? 'Return to split view' : 'Expand editor'} style={{ display: 'flex', alignItems: 'center', gap: '5px', background: 'transparent', border: '1px solid #1E1E35', borderRadius: '6px', padding: '4px 7px', color: '#8888AA', cursor: 'pointer', fontSize: '10px' }}>
-                {layout === 'code' ? <Minimize2 size={12} /> : <Maximize2 size={12} />} {layout === 'code' ? 'Restore' : 'Full view'}
-              </button>
+
             </div>
 
             {/* File tabs */}
@@ -1726,14 +1711,7 @@ export default function BackendPlayground() {
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 12px', background: '#0A0A0F', borderBottom: '1px solid #1E1E35', flexShrink: 0 }}>
               <span style={{ fontSize: '11px', color: '#555570', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Preview / tables</span>
-              <div style={{ display: 'flex', gap: '5px' }}>
-                <button onClick={() => setLayout(layout === 'preview' ? 'split' : 'preview')} title={layout === 'preview' ? 'Return to split view' : 'Expand preview'} style={{ display: 'flex', alignItems: 'center', gap: '5px', background: 'transparent', border: '1px solid #1E1E35', borderRadius: '6px', padding: '4px 7px', color: '#8888AA', cursor: 'pointer', fontSize: '10px' }}>
-                  {layout === 'preview' ? <Minimize2 size={12} /> : <Maximize2 size={12} />} {layout === 'preview' ? 'Restore' : 'Full view'}
-                </button>
-                <button onClick={() => setLayout('code')} title="Collapse preview pane" style={{ background: 'transparent', border: '1px solid #1E1E35', borderRadius: '6px', padding: '4px 7px', color: '#8888AA', cursor: 'pointer' }}>
-                  <PanelRightClose size={12} />
-                </button>
-              </div>
+
             </div>
 
             {/* Mode-specific hint bar */}
@@ -1750,8 +1728,7 @@ export default function BackendPlayground() {
             </div>
 
             {/* Console */}
-            {showConsole && (
-              <div className="pg-console" style={{ height: '200px', flexShrink: 0, borderTop: '1px solid #1E1E35', display: 'flex', flexDirection: 'column', background: '#060608' }}>
+            <div className="pg-console" style={{ height: '200px', flexShrink: 0, borderTop: '1px solid #1E1E35', display: 'flex', flexDirection: 'column', background: '#060608' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '5px 14px', borderBottom: '1px solid #1E1E35', background: '#0A0A0F', flexShrink: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '11px', color: '#555570' }}>
                     <Terminal size={11} /> Terminal
@@ -1761,9 +1738,7 @@ export default function BackendPlayground() {
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <button onClick={() => setConsole([])} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#555570', fontSize: '11px', fontFamily: 'Inter, sans-serif' }}>Clear</button>
-                    <button onClick={() => setShowConsole(false)} title="Collapse terminal" aria-label="Collapse terminal" style={{ display: 'flex', alignItems: 'center', background: 'transparent', border: 'none', cursor: 'pointer', color: '#8888AA', padding: '2px' }}>
-                      <ChevronDown size={13} />
-                    </button>
+
                   </div>
                 </div>
                 <div style={{ flex: 1, overflow: 'auto', padding: '4px 0' }}>
@@ -1778,7 +1753,6 @@ export default function BackendPlayground() {
                     ))}
                 </div>
               </div>
-            )}
           </div>
         )}
       </div>
