@@ -4,11 +4,49 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Play, RotateCcw, Copy, Check, ChevronDown, Code, Eye,
   Terminal, BookOpen, Plus, X, FileCode,
-  Cpu, Database, Globe, Layers,
+  Cpu, Database, Globe, Layers, Maximize2, Minimize2, PanelRightClose, PanelBottomClose,
 } from 'lucide-react';
 import {
   NODEJS_TEMPLATES, SQL_TEMPLATES, API_TEMPLATES, ARCHITECTURE_TEMPLATES,
   type BackendTemplate, type PlayFile,
+} from '@/data/backendPlaygroundTemplates';
+import { BACKEND_STACK_TEMPLATES } from '@/data/backendStackPlaygroundTemplates';
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+type PlaygroundMode = 'nodejs' | 'sql' | 'api' | 'architecture' | 'backend-stack';
+type FileExt = 'js' | 'ts' | 'sql' | 'json' | 'yaml' | 'sh' | 'md';
+type ConsoleMsg = { type: 'log' | 'error' | 'warn' | 'info'; text: string; time: string };
+
+const EXT_COLORS: Record<FileExt, string> = {
+  js:   '#facc15', ts:   '#3b82f6', sql:  '#34d399',
+  json: '#a3e635', yaml: '#fb923c', sh:   '#f87171', md:   '#c084fc',
+};
+
+const MODE_TABS: { id: PlaygroundMode; label: string; icon: React.ElementType; desc: string; color: string }[] = [
+  { id: 'nodejs',       label: 'Node.js',      icon: Cpu,      desc: 'Event loop, streams, workers, patterns', color: '#68a063' },
+  { id: 'sql',          label: 'SQL',           icon: Database, desc: 'Queries, indexes, transactions, schemas', color: '#34d399' },
+  { id: 'api',          label: 'API Design',    icon: Globe,    desc: 'REST patterns, auth, idempotency',        color: '#60a5fa' },
+  { id: 'architecture', label: 'Architecture',  icon: Layers,   desc: 'CQRS, Saga, Outbox, Circuit Breaker',    color: '#c084fc' },
+  { id: 'backend-stack', label: 'Fastify + Drizzle', icon: Layers, desc: 'Multi-file API + ORM + PostgreSQL lab', color: '#C9A84C' },
+];
+
+const ALL_TEMPLATES: Record<PlaygroundMode, Record<string, BackendTemplate>> = {
+  nodejs:       NODEJS_TEMPLATES,
+  sql:          SQL_TEMPLATES,
+  api:          API_TEMPLATES,
+  architecture: ARCHITECTURE_TEMPLATES,
+  'backend-stack': BACKEND_STACK_TEMPLATES,
+};
+
+const EXT_STARTERS: Record<FileExt, string> = {
+  js:   `// New file\\nconsole.log('Hello from Node.js');`,
+  ts:   `// New TypeScript file\\nexport function hello(): string {\\n  return 'Hello!';\\n}`,
+  sql:  `-- New SQL file\\nSELECT 1;`,
+  json: `{\\n  \"key\": \"value\"\\n}`,
+  yaml: `# New YAML file\\nkey: value`,
+  sh:   `#!/bin/bash\\necho \"Hello\"`,
+  md:   `# Documentation\\n\\nContent here.`,
+};
 } from '@/data/backendPlaygroundTemplates';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -1191,6 +1229,17 @@ ${allCode}
 }
 
 // ─── Build Architecture doc ───────────────────────────────────────────────────
+function buildBackendStackDoc(files: PlayFile[], activeFileId: string) {
+  // Only the explicitly marked demo file is executed by the current browser runner.
+  // The TypeScript project files and package manifest are the real Node workspace scaffold.
+  const demo = files.find(file => file.id === 'demo') ?? files.find(file => file.ext === 'js');
+  const doc = buildApiDoc(demo ? [demo] : [], demo?.id ?? activeFileId);
+  return doc
+    .replace('<strong>API Design Playground</strong> — Code executes with browser shims for express + zod.', '<strong>Fastify + Drizzle + PostgreSQL Lab</strong> — Interactive in-memory teaching simulation.')
+    .replace('Server responses', 'API responses & table preview')
+    .replace('No response payloads yet — this lesson writes text output to the console panel below.', 'Run the demo to inspect Fastify-style requests and the in-memory task table.');
+}
+
 function buildArchDoc(files: PlayFile[], activeFileId: string) {
   const active = files.find(f => f.id === activeFileId) ?? files[0];
   const escaped = (active?.content ?? '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -1475,16 +1524,17 @@ const uid = () => `f${++_uid}`;
 export default function BackendPlayground() {
   const [mode, setMode] = useState<PlaygroundMode>('nodejs');
   const [activeTemplate, setActiveTemplate] = useState<Record<PlaygroundMode, string>>({
-    nodejs: 'event_loop', sql: 'window_functions', api: 'rest_patterns', architecture: 'cqrs',
+    nodejs: 'event_loop', sql: 'window_functions', api: 'rest_patterns', architecture: 'cqrs', 'backend-stack': 'tasks_api',
   });
   const [filesByMode, setFilesByMode] = useState<Record<PlaygroundMode, PlayFile[]>>({
     nodejs:       NODEJS_TEMPLATES.event_loop.files.map(f => ({ ...f })),
     sql:          SQL_TEMPLATES.window_functions.files.map(f => ({ ...f })),
     api:          API_TEMPLATES.rest_patterns.files.map(f => ({ ...f })),
     architecture: ARCHITECTURE_TEMPLATES.cqrs.files.map(f => ({ ...f })),
+    'backend-stack': BACKEND_STACK_TEMPLATES.tasks_api.files.map(f => ({ ...f })),
   });
   const [activeFileId, setActiveFileId] = useState<Record<PlaygroundMode, string>>({
-    nodejs: 'main', sql: 'main', api: 'main', architecture: 'main',
+    nodejs: 'main', sql: 'main', api: 'main', architecture: 'main', 'backend-stack': 'demo',
   });
   const [srcDoc, setSrcDoc] = useState('');
   const [console_, setConsole] = useState<ConsoleMsg[]>([]);
@@ -1530,6 +1580,7 @@ export default function BackendPlayground() {
     if (mode === 'nodejs') doc = buildNodeDoc(f);
     else if (mode === 'sql') doc = buildSqlDoc(f, aid);
     else if (mode === 'api') doc = buildApiDoc(f, aid);
+    else if (mode === 'backend-stack') doc = buildBackendStackDoc(f, aid);
     else doc = buildArchDoc(f, aid);
     // Skip no-op runs so the console isn't wiped when the source hasn't changed.
     if (!force && doc === lastDocRef.current) return;
@@ -1645,6 +1696,10 @@ export default function BackendPlayground() {
           ))}
         </div>
 
+        <button onClick={() => setLayout(layout === 'code' ? 'split' : 'code')} title="Collapse or restore preview / tables pane" style={{ background: layout === 'code' ? 'rgba(201,168,76,0.1)' : 'transparent', border: '1px solid #1E1E35', borderRadius: '7px', padding: '5px 9px', fontSize: '11px', color: layout === 'code' ? '#C9A84C' : '#555570', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontFamily: 'Inter, sans-serif' }}>
+          <Eye size={11} /> Preview
+        </button>
+
         {/* Console toggle */}
         <button onClick={() => setShowConsole(s => !s)} style={{ background: showConsole ? 'rgba(201,168,76,0.1)' : 'transparent', border: `1px solid ${showConsole ? 'rgba(201,168,76,0.3)' : '#1E1E35'}`, borderRadius: '7px', padding: '5px 10px', fontSize: '11px', color: showConsole ? '#C9A84C' : '#555570', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontFamily: 'Inter, sans-serif' }}>
           <Terminal size={11} />
@@ -1666,6 +1721,13 @@ export default function BackendPlayground() {
         {/* ── Editor panel ── */}
         {layout !== 'preview' && (
           <div className="pg-pane pg-pane-editor" style={{ width: layout === 'code' ? '100%' : '50%', display: 'flex', flexDirection: 'column', borderRight: layout !== 'code' ? '1px solid #1E1E35' : 'none' }}>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 12px', background: '#0A0A0F', borderBottom: '1px solid #1E1E35', flexShrink: 0 }}>
+              <span style={{ fontSize: '11px', color: '#555570', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Editor workspace</span>
+              <button onClick={() => setLayout(layout === 'code' ? 'split' : 'code')} title={layout === 'code' ? 'Return to split view' : 'Expand editor'} style={{ display: 'flex', alignItems: 'center', gap: '5px', background: 'transparent', border: '1px solid #1E1E35', borderRadius: '6px', padding: '4px 7px', color: '#8888AA', cursor: 'pointer', fontSize: '10px' }}>
+                {layout === 'code' ? <Minimize2 size={12} /> : <Maximize2 size={12} />} {layout === 'code' ? 'Restore' : 'Full view'}
+              </button>
+            </div>
 
             {/* File tabs */}
             <div style={{ display: 'flex', borderBottom: '1px solid #1E1E35', background: '#0F0F1A', overflowX: 'auto', flexShrink: 0 }}>
@@ -1695,6 +1757,18 @@ export default function BackendPlayground() {
         {/* ── Preview + Console ── */}
         {layout !== 'code' && (
           <div className="pg-pane pg-pane-preview" style={{ flex: layout === 'preview' ? 1 : undefined, width: layout !== 'preview' ? '50%' : undefined, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 12px', background: '#0A0A0F', borderBottom: '1px solid #1E1E35', flexShrink: 0 }}>
+              <span style={{ fontSize: '11px', color: '#555570', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Preview / tables</span>
+              <div style={{ display: 'flex', gap: '5px' }}>
+                <button onClick={() => setLayout(layout === 'preview' ? 'split' : 'preview')} title={layout === 'preview' ? 'Return to split view' : 'Expand preview'} style={{ display: 'flex', alignItems: 'center', gap: '5px', background: 'transparent', border: '1px solid #1E1E35', borderRadius: '6px', padding: '4px 7px', color: '#8888AA', cursor: 'pointer', fontSize: '10px' }}>
+                  {layout === 'preview' ? <Minimize2 size={12} /> : <Maximize2 size={12} />} {layout === 'preview' ? 'Restore' : 'Full view'}
+                </button>
+                <button onClick={() => setLayout('code')} title="Collapse preview pane" style={{ background: 'transparent', border: '1px solid #1E1E35', borderRadius: '6px', padding: '4px 7px', color: '#8888AA', cursor: 'pointer' }}>
+                  <PanelRightClose size={12} />
+                </button>
+              </div>
+            </div>
 
             {/* Mode-specific hint bar */}
             <div className="pg-hint" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 14px', background: `${currentMode.color}08`, borderBottom: `1px solid ${currentMode.color}20`, fontSize: '12px', color: '#9090b8', flexShrink: 0 }}>
