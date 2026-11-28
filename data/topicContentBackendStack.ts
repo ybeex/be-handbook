@@ -3,6 +3,7 @@ import type { TopicContent } from "./contentTypes";
 export const TOPIC_CONTENT_BACKEND_STACK: Record<string, TopicContent> = {
   "postgresql-application-development": {
     slug: "postgresql-application-development",
+    playground: true,
     title: "PostgreSQL for Application Development",
     tagline: "Build durable relational schemas and understand how PostgreSQL executes your application's queries",
     sections: [
@@ -67,6 +68,7 @@ LIMIT 20;` },
   },
   "fastify": {
     slug: "fastify",
+    playground: true,
     title: "Fastify: Production API Development",
     tagline: "Build typed, validated, testable HTTP services with Fastify",
     sections: [
@@ -165,6 +167,7 @@ describe("health endpoint", () => {
   },
   "drizzle-orm": {
     slug: "drizzle-orm",
+    playground: true,
     title: "Drizzle ORM with PostgreSQL",
     tagline: "A type-safe, SQL-first data-access layer with explicit migrations",
     sections: [
