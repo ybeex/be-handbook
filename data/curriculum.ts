@@ -423,6 +423,18 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
+    id: "backend-frameworks",
+    title: "Backend Frameworks & Data Access",
+    description: "Build production APIs and connect them to relational databases",
+    icon: "Server",
+    color: "#0EA5E9",
+    topics: [
+      { id: "postgresql-application-development", title: "PostgreSQL for Application Development", slug: "postgresql-application-development", description: "Schema design, constraints, transactions, indexes, and query plans", difficulty: "intermediate", estimatedTime: 60, prerequisites: ["sql-basics", "postgresql"], category: "backend-frameworks", icon: "Database" },
+      { id: "fastify", title: "Fastify: Production API Development", slug: "fastify", description: "Typed routes, schemas, plugins, hooks, errors, and testing", difficulty: "intermediate", estimatedTime: 75, prerequisites: ["apis", "rest", "async-programming"], category: "backend-frameworks", icon: "Zap" },
+      { id: "drizzle-orm", title: "Drizzle ORM with PostgreSQL", slug: "drizzle-orm", description: "Type-safe schemas, migrations, queries, relations, and transactions", difficulty: "intermediate", estimatedTime: 75, prerequisites: ["postgresql-application-development", "fastify"], category: "backend-frameworks", icon: "DatabaseZap" },
+    ],
+  },
+  {
     id: "data-engineering",
     title: "Data Engineering",
     description: "Modeling, storing, searching, and moving data at scale",
