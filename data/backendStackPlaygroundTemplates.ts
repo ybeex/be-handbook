@@ -269,13 +269,41 @@ async function request(method, url, payload) {
 }
 
 (async () => {
+  function renderTaskTable() {
+    const root = document.getElementById("results");
+    if (!root) return;
+    root.replaceChildren();
+    const table = document.createElement("table");
+    table.style.cssText = "width:100%;border-collapse:collapse;font-size:12px";
+    const headers = ["ID", "TITLE", "COMPLETED", "CREATED"];
+    const head = document.createElement("tr");
+    headers.forEach(label => {
+      const cell = document.createElement("th");
+      cell.textContent = label;
+      cell.style.cssText = "text-align:left;padding:9px;color:#9090b8;border-bottom:1px solid #25253b";
+      head.appendChild(cell);
+    });
+    table.appendChild(head);
+    db.listTasks().forEach(task => {
+      const row = document.createElement("tr");
+      [task.id, task.title, task.completed ? "Yes" : "No", task.createdAt].forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = String(value);
+        cell.style.cssText = "padding:9px;color:#cdd6f4;border-bottom:1px solid #1e1e35";
+        row.appendChild(cell);
+      });
+      table.appendChild(row);
+    });
+    root.appendChild(table);
+  }
+
   console.log("Fastify route injection + Drizzle-style repository demo");
   await request("GET", "/api/tasks");
   await request("POST", "/api/tasks", { title: "Learn Fastify route plugins" });
   await request("POST", "/api/tasks", { title: "Model data with Drizzle" });
   await request("PATCH", "/api/tasks/complete", { id: 1 });
   await request("GET", "/api/tasks");
-  console.table(db.listTasks());
+  renderTaskTable();
   console.info("Teaching runtime only: this is an in-memory simulation, not a live PostgreSQL connection.");
 })();`,
       },
