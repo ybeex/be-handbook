@@ -2,6 +2,7 @@
 
 export type { TopicContent, Section, QuizData } from "./contentTypes";
 import type { TopicContent } from "./contentTypes";
+import { TOPIC_CONTENT_BACKEND_STACK } from "./topicContentBackendStack";
 
 export const TOPIC_CONTENT: Record<string, TopicContent> = {
   // ─── FOUNDATIONS ─────────────────────────────────────────────────────────
@@ -2589,6 +2590,7 @@ import { TOPIC_CONTENT_GAPS_SYS_B2 } from "./topicContentGapsSysB2";
 
 const ALL_TOPIC_CONTENT: Record<string, TopicContent> = {
   ...TOPIC_CONTENT,
+  ...TOPIC_CONTENT_BACKEND_STACK,
   ...TOPIC_CONTENT_PART2,
   ...TOPIC_CONTENT_PART3,
   ...TOPIC_CONTENT_PART4,
