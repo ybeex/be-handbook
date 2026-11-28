@@ -1486,7 +1486,7 @@ let _uid = 0;
 const uid = () => `f${++_uid}`;
 
 export default function BackendPlayground() {
-  const [mode, setMode] = useState<PlaygroundMode>('nodejs');
+  const [mode, setMode] = useState<PlaygroundMode>('backend-stack');
   const [activeTemplate, setActiveTemplate] = useState<Record<PlaygroundMode, string>>({
     nodejs: 'event_loop', sql: 'window_functions', api: 'rest_patterns', architecture: 'cqrs', 'backend-stack': 'tasks_api',
   });
