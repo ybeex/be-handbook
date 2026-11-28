@@ -6,6 +6,7 @@ import Callout from './Callout';
 import Quiz from './Quiz';
 import ComparisonTable from './ComparisonTable';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { CheckCircle, ArrowRight, Lightbulb } from 'lucide-react';
 
 const HttpVisualizer = dynamic(() => import('@/components/visualizers/HttpVisualizer'), { ssr: false });
@@ -207,6 +208,16 @@ export default function TopicContentRenderer({ content }: TopicContentRendererPr
       {content.hasVisualizer === 'loadbalancer' && <LoadBalancerVisualizer />}
       {content.hasVisualizer === 'cache' && <CacheSimulator />}
       {content.hasVisualizer === 'latency' && <LatencyChart />}
+
+      {content.playground && (
+        <Link href="/playground" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '16px 18px', marginBottom: '28px', borderRadius: '12px', border: '1px solid rgba(201,168,76,0.28)', background: 'rgba(201,168,76,0.06)', color: '#C9A84C', textDecoration: 'none' }}>
+          <span>
+            <strong style={{ display: 'block', fontSize: '14px', marginBottom: '4px' }}>Open the multi-file backend playground</strong>
+            <span style={{ color: '#8888AA', fontSize: '12px' }}>Explore the Fastify + Drizzle + PostgreSQL starter workspace.</span>
+          </span>
+          <span aria-hidden="true" style={{ fontSize: '20px' }}>→</span>
+        </Link>
+      )}
 
       {content.sections.map((section, idx) => renderSection(section, idx))}
 
