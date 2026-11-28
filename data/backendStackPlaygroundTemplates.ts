@@ -212,6 +212,74 @@ PORT=3000
 `,
       },
       {
+        id: "demo",
+        name: "interactive-lab",
+        ext: "js",
+        content: `// Browser teaching runtime: a small Fastify + Drizzle-style request lab.
+const rows = [];
+let nextId = 1;
+
+const db = {
+  insertTask(title) {
+    const row = { id: nextId++, title, completed: false, createdAt: new Date().toISOString() };
+    rows.push(row);
+    return row;
+  },
+  listTasks() { return [...rows].sort((a, b) => b.id - a.id); },
+  completeTask(id) {
+    const row = rows.find(task => task.id === Number(id));
+    if (row) row.completed = true;
+    return row;
+  }
+};
+
+const app = {
+  routes: [],
+  route(method, path, handler) { this.routes.push({ method, path, handler }); },
+  async inject({ method, url, payload }) {
+    const route = this.routes.find(item => item.method === method && item.path === url);
+    if (!route) return { statusCode: 404, json: () => ({ error: "Route not found" }) };
+    const reply = {
+      statusCode: 200,
+      code(status) { this.statusCode = status; return this; },
+      send(body) { this.body = body; return this; }
+    };
+    const body = await route.handler({ body: payload ?? {} }, reply);
+    return { statusCode: reply.statusCode, json: () => reply.body ?? body };
+  }
+};
+
+// Route handlers mirror the real Fastify routes in src/routes/tasks.ts.
+app.route("GET", "/api/tasks", async () => ({ data: db.listTasks() }));
+app.route("POST", "/api/tasks", async request => {
+  const title = String(request.body.title ?? "").trim();
+  if (!title) return { error: "Title is required" };
+  return { data: db.insertTask(title) };
+});
+app.route("PATCH", "/api/tasks/complete", async request => {
+  const task = db.completeTask(request.body.id);
+  return task ? { data: task } : { error: "Task not found" };
+});
+
+async function request(method, url, payload) {
+  const response = await app.inject({ method, url, payload });
+  console.log(method + " " + url + " → " + response.statusCode);
+  console.log(response.json());
+  return response;
+}
+
+(async () => {
+  console.log("Fastify route injection + Drizzle-style repository demo");
+  await request("GET", "/api/tasks");
+  await request("POST", "/api/tasks", { title: "Learn Fastify route plugins" });
+  await request("POST", "/api/tasks", { title: "Model data with Drizzle" });
+  await request("PATCH", "/api/tasks/complete", { id: 1 });
+  await request("GET", "/api/tasks");
+  console.table(db.listTasks());
+  console.info("Teaching runtime only: this is an in-memory simulation, not a live PostgreSQL connection.");
+})();`,
+      },
+      {
         id: "sql",
         name: "explore",
         ext: "sql",
