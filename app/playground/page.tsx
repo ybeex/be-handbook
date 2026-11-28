@@ -47,42 +47,6 @@ const EXT_STARTERS: Record<FileExt, string> = {
   sh:   `#!/bin/bash\\necho \"Hello\"`,
   md:   `# Documentation\\n\\nContent here.`,
 };
-} from '@/data/backendPlaygroundTemplates';
-
-// ─── Types ────────────────────────────────────────────────────────────────────
-type PlaygroundMode = 'nodejs' | 'sql' | 'api' | 'architecture';
-type FileExt = 'js' | 'ts' | 'sql' | 'json' | 'yaml' | 'sh' | 'md';
-type ConsoleMsg = { type: 'log' | 'error' | 'warn' | 'info'; text: string; time: string };
-
-const EXT_COLORS: Record<FileExt, string> = {
-  js:   '#facc15', ts:   '#3b82f6', sql:  '#34d399',
-  json: '#a3e635', yaml: '#fb923c', sh:   '#f87171', md:   '#c084fc',
-};
-
-const MODE_TABS: { id: PlaygroundMode; label: string; icon: React.ElementType; desc: string; color: string }[] = [
-  { id: 'nodejs',       label: 'Node.js',      icon: Cpu,      desc: 'Event loop, streams, workers, patterns', color: '#68a063' },
-  { id: 'sql',          label: 'SQL',           icon: Database, desc: 'Queries, indexes, transactions, schemas', color: '#34d399' },
-  { id: 'api',          label: 'API Design',    icon: Globe,    desc: 'REST patterns, auth, idempotency',        color: '#60a5fa' },
-  { id: 'architecture', label: 'Architecture',  icon: Layers,   desc: 'CQRS, Saga, Outbox, Circuit Breaker',    color: '#c084fc' },
-];
-
-const ALL_TEMPLATES: Record<PlaygroundMode, Record<string, BackendTemplate>> = {
-  nodejs:       NODEJS_TEMPLATES,
-  sql:          SQL_TEMPLATES,
-  api:          API_TEMPLATES,
-  architecture: ARCHITECTURE_TEMPLATES,
-};
-
-const EXT_STARTERS: Record<FileExt, string> = {
-  js:   `// New file\nconsole.log('Hello from Node.js');`,
-  ts:   `// New TypeScript file\nexport function hello(): string {\n  return 'Hello!';\n}`,
-  sql:  `-- New SQL file\nSELECT 1;`,
-  json: `{\n  "key": "value"\n}`,
-  yaml: `# New YAML file\nkey: value`,
-  sh:   `#!/bin/bash\necho "Hello"`,
-  md:   `# Documentation\n\nContent here.`,
-};
-
 // ─── Shared browser runtime shims (Node-like) ─────────────────────────────────
 const RUNTIME_SHIM = `// ── Browser runtime shims (Node-like) ───────────────────
 (function(){
