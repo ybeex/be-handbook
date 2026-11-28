@@ -7,6 +7,7 @@ export interface TopicContent {
   sections: Section[];
   quiz?: QuizData[];
   hasVisualizer?: string;
+  playground?: boolean;
 }
 
 export interface Section {
