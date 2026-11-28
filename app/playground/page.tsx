@@ -1665,9 +1665,11 @@ export default function BackendPlayground() {
         </button>
 
         {/* Console toggle */}
-        <button onClick={() => setShowConsole(s => !s)} style={{ background: showConsole ? 'rgba(201,168,76,0.1)' : 'transparent', border: `1px solid ${showConsole ? 'rgba(201,168,76,0.3)' : '#1E1E35'}`, borderRadius: '7px', padding: '5px 10px', fontSize: '11px', color: showConsole ? '#C9A84C' : '#555570', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontFamily: 'Inter, sans-serif' }}>
+        <button onClick={() => setShowConsole(s => !s)} title={showConsole ? 'Collapse terminal' : 'Expand terminal'} aria-expanded={showConsole} style={{ background: showConsole ? 'rgba(201,168,76,0.1)' : 'transparent', border: `1px solid ${showConsole ? 'rgba(201,168,76,0.3)' : '#1E1E35'}`, borderRadius: '7px', padding: '5px 10px', fontSize: '11px', color: showConsole ? '#C9A84C' : '#8888AA', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontFamily: 'Inter, sans-serif' }}>
           <Terminal size={11} />
+          Terminal
           {console_.length > 0 && <span style={{ background: console_.some(m => m.type === 'error') ? '#F87171' : '#C9A84C', color: '#0A0A0F', borderRadius: '99px', padding: '0 4px', fontSize: '9px', fontWeight: 700, minWidth: '14px', textAlign: 'center' }}>{console_.length}</span>}
+          {showConsole ? <ChevronDown size={11} /> : <ChevronDown size={11} style={{ transform: 'rotate(180deg)' }} />}
         </button>
 
         <button onClick={resetTemplate} title="Reset to template" style={{ background: 'transparent', border: '1px solid #1E1E35', borderRadius: '7px', padding: '5px 9px', cursor: 'pointer', color: '#555570' }}>
@@ -1752,12 +1754,17 @@ export default function BackendPlayground() {
               <div className="pg-console" style={{ height: '200px', flexShrink: 0, borderTop: '1px solid #1E1E35', display: 'flex', flexDirection: 'column', background: '#060608' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '5px 14px', borderBottom: '1px solid #1E1E35', background: '#0A0A0F', flexShrink: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '7px', fontSize: '11px', color: '#555570' }}>
-                    <Terminal size={11} /> Output
+                    <Terminal size={11} /> Terminal
                     {console_.some(m => m.type === 'error') && (
                       <span style={{ color: '#F87171', fontSize: '10px' }}>{console_.filter(m => m.type === 'error').length} error{console_.filter(m => m.type === 'error').length !== 1 ? 's' : ''}</span>
                     )}
                   </div>
-                  <button onClick={() => setConsole([])} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#555570', fontSize: '11px', fontFamily: 'Inter, sans-serif' }}>Clear</button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <button onClick={() => setConsole([])} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#555570', fontSize: '11px', fontFamily: 'Inter, sans-serif' }}>Clear</button>
+                    <button onClick={() => setShowConsole(false)} title="Collapse terminal" aria-label="Collapse terminal" style={{ display: 'flex', alignItems: 'center', background: 'transparent', border: 'none', cursor: 'pointer', color: '#8888AA', padding: '2px' }}>
+                      <ChevronDown size={13} />
+                    </button>
+                  </div>
                 </div>
                 <div style={{ flex: 1, overflow: 'auto', padding: '4px 0' }}>
                   {console_.length === 0
