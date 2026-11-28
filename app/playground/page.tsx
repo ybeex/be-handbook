@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Play, RotateCcw, Copy, Check, ChevronDown, Code, Eye,
   Terminal, BookOpen, Plus, X, FileCode,
-  Cpu, Database, Globe, Layers, Maximize2, Minimize2, PanelRightClose, PanelBottomClose,
+  Cpu, Database, Globe, Layers, Maximize2, Minimize2, PanelRightClose,
 } from 'lucide-react';
 import {
   NODEJS_TEMPLATES, SQL_TEMPLATES, API_TEMPLATES, ARCHITECTURE_TEMPLATES,
@@ -1199,7 +1199,7 @@ function buildBackendStackDoc(files: PlayFile[], activeFileId: string) {
   const demo = files.find(file => file.id === 'demo') ?? files.find(file => file.ext === 'js');
   const doc = buildApiDoc(demo ? [demo] : [], demo?.id ?? activeFileId);
   return doc
-    .replace('<strong>API Design Playground</strong> — Code executes with browser shims for express + zod.', '<strong>Fastify + Drizzle + PostgreSQL Lab</strong> — Interactive in-memory teaching simulation.')
+    .replace('<strong>API Design Playground</strong> — Code executes with browser shims for express + zod.', '<strong>Fastify + Drizzle + PostgreSQL Lab</strong> — Interactive in-memory teaching simulation. package.json lists the Node dependencies; this browser runner does not install or execute them.')
     .replace('Server responses', 'API responses & table preview')
     .replace('No response payloads yet — this lesson writes text output to the console panel below.', 'Run the demo to inspect Fastify-style requests and the in-memory task table.');
 }
