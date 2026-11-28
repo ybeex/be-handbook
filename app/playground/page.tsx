@@ -1709,9 +1709,8 @@ export default function BackendPlayground() {
         {layout !== 'code' && (
           <div className="pg-pane pg-pane-preview" style={{ flex: layout === 'preview' ? 1 : undefined, width: layout !== 'preview' ? '50%' : undefined, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 12px', background: '#0A0A0F', borderBottom: '1px solid #1E1E35', flexShrink: 0 }}>
+            <div style={{ padding: '6px 12px', background: '#0A0A0F', borderBottom: '1px solid #1E1E35', flexShrink: 0 }}>
               <span style={{ fontSize: '11px', color: '#555570', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Preview / tables</span>
-
             </div>
 
             {/* Mode-specific hint bar */}
@@ -1736,10 +1735,7 @@ export default function BackendPlayground() {
                       <span style={{ color: '#F87171', fontSize: '10px' }}>{console_.filter(m => m.type === 'error').length} error{console_.filter(m => m.type === 'error').length !== 1 ? 's' : ''}</span>
                     )}
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <button onClick={() => setConsole([])} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#555570', fontSize: '11px', fontFamily: 'Inter, sans-serif' }}>Clear</button>
-
-                  </div>
+                  <button onClick={() => setConsole([])} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#555570', fontSize: '11px', fontFamily: 'Inter, sans-serif' }}>Clear</button>
                 </div>
                 <div style={{ flex: 1, overflow: 'auto', padding: '4px 0' }}>
                   {console_.length === 0
