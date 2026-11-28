@@ -39,13 +39,13 @@ const ALL_TEMPLATES: Record<PlaygroundMode, Record<string, BackendTemplate>> = {
 };
 
 const EXT_STARTERS: Record<FileExt, string> = {
-  js:   `// New file\\nconsole.log('Hello from Node.js');`,
-  ts:   `// New TypeScript file\\nexport function hello(): string {\\n  return 'Hello!';\\n}`,
-  sql:  `-- New SQL file\\nSELECT 1;`,
-  json: `{\\n  \"key\": \"value\"\\n}`,
-  yaml: `# New YAML file\\nkey: value`,
-  sh:   `#!/bin/bash\\necho \"Hello\"`,
-  md:   `# Documentation\\n\\nContent here.`,
+  js:   `// New file\nconsole.log('Hello from Node.js');`,
+  ts:   `// New TypeScript file\nexport function hello(): string {\n  return 'Hello!';\n}`,
+  sql:  `-- New SQL file\nSELECT 1;`,
+  json: `{\n  \"key\": \"value\"\n}`,
+  yaml: `# New YAML file\nkey: value`,
+  sh:   `#!/bin/bash\necho \"Hello\"`,
+  md:   `# Documentation\n\nContent here.`,
 };
 // ─── Shared browser runtime shims (Node-like) ─────────────────────────────────
 const RUNTIME_SHIM = `// ── Browser runtime shims (Node-like) ───────────────────
